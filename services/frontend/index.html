@@ -1,0 +1,675 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>TalentBridge — Find Your Next Role</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+<style>
+  :root {
+    --bg: #0d0d0d;
+    --surface: #161616;
+    --card: #1e1e1e;
+    --border: #2a2a2a;
+    --accent: #e8ff47;
+    --accent2: #ff6b35;
+    --text: #f0f0f0;
+    --muted: #888;
+    --green: #4ade80;
+    --red: #f87171;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--bg); color: var(--text); font-family: 'DM Sans', sans-serif; min-height: 100vh; }
+
+  /* NAV */
+  nav {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 20px 48px; border-bottom: 1px solid var(--border);
+    position: sticky; top: 0; background: rgba(13,13,13,0.95);
+    backdrop-filter: blur(12px); z-index: 100;
+  }
+  .logo { font-family: 'Playfair Display', serif; font-size: 22px; font-weight: 900; letter-spacing: -0.5px; }
+  .logo span { color: var(--accent); }
+  .nav-links { display: flex; gap: 8px; align-items: center; }
+  .nav-btn {
+    padding: 8px 18px; border-radius: 8px; border: 1px solid var(--border);
+    background: transparent; color: var(--muted); font-family: 'DM Sans', sans-serif;
+    font-size: 14px; cursor: pointer; transition: all 0.2s;
+  }
+  .nav-btn:hover { color: var(--text); border-color: var(--text); }
+  .nav-btn.primary {
+    background: var(--accent); color: #000; border-color: var(--accent);
+    font-weight: 600;
+  }
+  .nav-btn.primary:hover { background: #d4eb3a; }
+  #userInfo { display: none; align-items: center; gap: 12px; }
+  #userBadge {
+    background: var(--surface); border: 1px solid var(--border);
+    padding: 6px 14px; border-radius: 20px; font-size: 13px; color: var(--muted);
+  }
+  #userBadge span { color: var(--accent); font-weight: 600; }
+
+  /* PAGES */
+  .page { display: none; }
+  .page.active { display: block; }
+
+  /* HERO */
+  #heroPage { padding: 80px 48px 60px; }
+  .hero-tag {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: rgba(232,255,71,0.08); border: 1px solid rgba(232,255,71,0.2);
+    padding: 6px 14px; border-radius: 20px; font-size: 12px;
+    color: var(--accent); letter-spacing: 1px; text-transform: uppercase;
+    margin-bottom: 32px;
+  }
+  h1 {
+    font-family: 'Playfair Display', serif; font-size: clamp(48px, 7vw, 88px);
+    font-weight: 900; line-height: 1.0; letter-spacing: -2px; margin-bottom: 24px;
+  }
+  h1 em { color: var(--accent); font-style: normal; }
+  .hero-sub { font-size: 18px; color: var(--muted); max-width: 520px; line-height: 1.6; margin-bottom: 48px; }
+
+  /* SEARCH BAR */
+  .search-bar {
+    display: flex; gap: 12px; max-width: 680px;
+    background: var(--surface); border: 1px solid var(--border);
+    padding: 8px; border-radius: 14px; margin-bottom: 64px;
+  }
+  .search-bar input {
+    flex: 1; background: transparent; border: none; outline: none;
+    color: var(--text); font-family: 'DM Sans', sans-serif; font-size: 15px;
+    padding: 8px 12px;
+  }
+  .search-bar input::placeholder { color: var(--muted); }
+  .search-bar select {
+    background: var(--card); border: 1px solid var(--border); color: var(--text);
+    font-family: 'DM Sans', sans-serif; font-size: 14px; padding: 8px 12px;
+    border-radius: 8px; outline: none; cursor: pointer;
+  }
+  .search-bar button {
+    background: var(--accent); color: #000; border: none; padding: 10px 24px;
+    border-radius: 8px; font-family: 'DM Sans', sans-serif; font-weight: 600;
+    font-size: 14px; cursor: pointer; transition: background 0.2s; white-space: nowrap;
+  }
+  .search-bar button:hover { background: #d4eb3a; }
+
+  /* STATS */
+  .stats { display: flex; gap: 48px; margin-bottom: 80px; }
+  .stat-num { font-family: 'Playfair Display', serif; font-size: 40px; font-weight: 700; }
+  .stat-label { color: var(--muted); font-size: 13px; margin-top: 4px; }
+
+  /* JOBS GRID */
+  .section-header {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 24px;
+  }
+  .section-title { font-family: 'Playfair Display', serif; font-size: 28px; font-weight: 700; }
+  .jobs-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 16px; }
+  .job-card {
+    background: var(--card); border: 1px solid var(--border); border-radius: 14px;
+    padding: 24px; cursor: pointer; transition: all 0.25s; position: relative; overflow: hidden;
+  }
+  .job-card::before {
+    content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px;
+    background: var(--accent); transform: scaleX(0); transform-origin: left;
+    transition: transform 0.3s;
+  }
+  .job-card:hover { border-color: #3a3a3a; transform: translateY(-2px); }
+  .job-card:hover::before { transform: scaleX(1); }
+  .job-card-top { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 16px; }
+  .company-logo {
+    width: 44px; height: 44px; background: var(--surface); border: 1px solid var(--border);
+    border-radius: 10px; display: flex; align-items: center; justify-content: center;
+    font-size: 18px; font-weight: 700; color: var(--accent);
+  }
+  .job-type-badge {
+    font-size: 11px; padding: 4px 10px; border-radius: 20px; font-weight: 500;
+    background: rgba(232,255,71,0.08); color: var(--accent); border: 1px solid rgba(232,255,71,0.2);
+  }
+  .job-title { font-size: 17px; font-weight: 600; margin-bottom: 4px; }
+  .job-company { color: var(--muted); font-size: 14px; margin-bottom: 12px; }
+  .job-meta { display: flex; gap: 16px; font-size: 13px; color: var(--muted); }
+  .job-meta span { display: flex; align-items: center; gap: 4px; }
+  .job-salary { margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--border); font-size: 15px; font-weight: 600; color: var(--green); }
+
+  /* MODAL */
+  .modal-overlay {
+    display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.8);
+    backdrop-filter: blur(4px); z-index: 200; align-items: center; justify-content: center;
+  }
+  .modal-overlay.open { display: flex; }
+  .modal {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 20px;
+    padding: 40px; max-width: 520px; width: 90%; max-height: 90vh; overflow-y: auto;
+    animation: slideUp 0.3s ease;
+  }
+  @keyframes slideUp { from { transform: translateY(20px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+  .modal h2 { font-family: 'Playfair Display', serif; font-size: 26px; margin-bottom: 24px; }
+  .form-group { margin-bottom: 16px; }
+  .form-group label { display: block; font-size: 13px; color: var(--muted); margin-bottom: 6px; font-weight: 500; }
+  .form-group input, .form-group select, .form-group textarea {
+    width: 100%; background: var(--card); border: 1px solid var(--border);
+    color: var(--text); font-family: 'DM Sans', sans-serif; font-size: 14px;
+    padding: 12px 14px; border-radius: 10px; outline: none; transition: border-color 0.2s;
+  }
+  .form-group input:focus, .form-group select:focus, .form-group textarea:focus { border-color: var(--accent); }
+  .form-group textarea { height: 100px; resize: vertical; }
+  .modal-actions { display: flex; gap: 10px; margin-top: 24px; }
+  .btn-full {
+    flex: 1; padding: 13px; border-radius: 10px; font-family: 'DM Sans', sans-serif;
+    font-weight: 600; font-size: 15px; cursor: pointer; border: none; transition: all 0.2s;
+  }
+  .btn-primary { background: var(--accent); color: #000; }
+  .btn-primary:hover { background: #d4eb3a; }
+  .btn-secondary { background: var(--card); color: var(--text); border: 1px solid var(--border); }
+  .btn-secondary:hover { border-color: var(--text); }
+  .toggle-auth { text-align: center; margin-top: 16px; font-size: 14px; color: var(--muted); }
+  .toggle-auth a { color: var(--accent); cursor: pointer; text-decoration: none; }
+
+  /* JOB DETAIL PAGE */
+  #jobDetailPage { padding: 40px 48px; max-width: 820px; }
+  .back-btn {
+    display: inline-flex; align-items: center; gap: 8px; color: var(--muted);
+    font-size: 14px; cursor: pointer; margin-bottom: 32px; transition: color 0.2s;
+    background: none; border: none;
+  }
+  .back-btn:hover { color: var(--text); }
+  .detail-header { margin-bottom: 32px; }
+  .detail-title { font-family: 'Playfair Display', serif; font-size: 38px; font-weight: 900; margin-bottom: 8px; }
+  .detail-company { font-size: 18px; color: var(--muted); margin-bottom: 20px; }
+  .detail-chips { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 24px; }
+  .chip {
+    padding: 6px 14px; border-radius: 20px; font-size: 13px; font-weight: 500;
+    background: var(--card); border: 1px solid var(--border); color: var(--muted);
+  }
+  .chip.salary { color: var(--green); border-color: rgba(74,222,128,0.3); background: rgba(74,222,128,0.05); }
+  .detail-desc { line-height: 1.8; color: #ccc; font-size: 15px; white-space: pre-wrap; margin-bottom: 24px; }
+  .detail-req { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 24px; margin-bottom: 32px; }
+  .detail-req h3 { font-size: 16px; font-weight: 600; margin-bottom: 12px; }
+
+  /* DASHBOARD */
+  #dashboardPage { padding: 40px 48px; }
+  .dash-header { margin-bottom: 40px; }
+  .dash-title { font-family: 'Playfair Display', serif; font-size: 36px; font-weight: 900; margin-bottom: 8px; }
+  .dash-tabs { display: flex; gap: 8px; margin-bottom: 32px; border-bottom: 1px solid var(--border); padding-bottom: 0; }
+  .tab-btn {
+    padding: 10px 20px; background: none; border: none; color: var(--muted);
+    font-family: 'DM Sans', sans-serif; font-size: 14px; cursor: pointer;
+    border-bottom: 2px solid transparent; margin-bottom: -1px; transition: all 0.2s;
+  }
+  .tab-btn.active { color: var(--accent); border-bottom-color: var(--accent); }
+  .tab-content { display: none; }
+  .tab-content.active { display: block; }
+  .app-card {
+    background: var(--card); border: 1px solid var(--border); border-radius: 12px;
+    padding: 20px 24px; margin-bottom: 12px; display: flex; align-items: center; justify-content: space-between;
+  }
+  .app-card-info h4 { font-size: 15px; font-weight: 600; margin-bottom: 4px; }
+  .app-card-info p { font-size: 13px; color: var(--muted); }
+  .status-badge {
+    font-size: 12px; padding: 4px 12px; border-radius: 20px; font-weight: 600;
+  }
+  .status-pending { background: rgba(251,191,36,0.1); color: #fbbf24; }
+  .status-reviewed { background: rgba(96,165,250,0.1); color: #60a5fa; }
+  .status-shortlisted { background: rgba(74,222,128,0.1); color: var(--green); }
+  .status-rejected { background: rgba(248,113,113,0.1); color: var(--red); }
+  .status-hired { background: rgba(232,255,71,0.1); color: var(--accent); }
+
+  /* POST JOB PAGE */
+  #postJobPage { padding: 40px 48px; max-width: 680px; }
+  .page-title { font-family: 'Playfair Display', serif; font-size: 36px; font-weight: 900; margin-bottom: 8px; }
+  .page-sub { color: var(--muted); font-size: 15px; margin-bottom: 40px; }
+
+  /* TOAST */
+  .toast {
+    position: fixed; bottom: 32px; right: 32px; padding: 14px 24px;
+    border-radius: 10px; font-size: 14px; font-weight: 500; z-index: 999;
+    animation: fadeIn 0.3s ease; display: none;
+  }
+  .toast.success { background: var(--green); color: #000; }
+  .toast.error { background: var(--red); color: #000; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+  .empty-state { text-align: center; padding: 60px; color: var(--muted); }
+  .empty-state .icon { font-size: 48px; margin-bottom: 16px; }
+  .loader { text-align: center; padding: 40px; color: var(--muted); }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="logo">Talent<span>Bridge</span></div>
+  <div class="nav-links">
+    <div id="guestLinks">
+      <button class="nav-btn" onclick="openModal('login')">Sign In</button>
+      <button class="nav-btn primary" onclick="openModal('register')">Get Started</button>
+    </div>
+    <div id="userInfo">
+      <div id="userBadge"></div>
+      <button class="nav-btn" onclick="showPage('dashboard')">Dashboard</button>
+      <button class="nav-btn" onclick="logout()">Sign Out</button>
+    </div>
+  </div>
+</nav>
+
+<!-- PAGES -->
+
+<!-- HOME -->
+<div id="heroPage" class="page active">
+  <div class="hero-tag">🚀 Live on AWS EKS</div>
+  <h1>Find Work<br/>That <em>Matters</em></h1>
+  <p class="hero-sub">Connecting top talent with forward-thinking companies. Thousands of roles, one platform.</p>
+
+  <div class="search-bar">
+    <input type="text" id="searchInput" placeholder="Job title, keyword..." />
+    <input type="text" id="locationInput" placeholder="Location..." style="width:160px;"/>
+    <select id="typeFilter">
+      <option value="">All Types</option>
+      <option value="full-time">Full-time</option>
+      <option value="part-time">Part-time</option>
+      <option value="contract">Contract</option>
+      <option value="remote">Remote</option>
+    </select>
+    <button onclick="loadJobs()">Search</button>
+  </div>
+
+  <div class="stats">
+    <div><div class="stat-num" id="totalJobs">—</div><div class="stat-label">Open Roles</div></div>
+    <div><div class="stat-num" id="totalApps">—</div><div class="stat-label">Applications</div></div>
+    <div><div class="stat-num">4</div><div class="stat-label">Microservices</div></div>
+  </div>
+
+  <div class="section-header">
+    <div class="section-title">Latest Opportunities</div>
+    <button class="nav-btn" onclick="loadJobs()">Refresh</button>
+  </div>
+  <div class="jobs-grid" id="jobsGrid"><div class="loader">Loading jobs...</div></div>
+</div>
+
+<!-- JOB DETAIL -->
+<div id="jobDetailPage" class="page">
+  <button class="back-btn" onclick="showPage('hero')">← Back to Jobs</button>
+  <div id="jobDetailContent"></div>
+</div>
+
+<!-- DASHBOARD -->
+<div id="dashboardPage" class="page">
+  <div class="dash-header">
+    <div class="dash-title">Dashboard</div>
+  </div>
+  <div class="dash-tabs" id="dashTabs"></div>
+  <div id="dashContent"></div>
+</div>
+
+<!-- POST JOB -->
+<div id="postJobPage" class="page">
+  <button class="back-btn" onclick="showPage('dashboard')">← Back</button>
+  <div class="page-title">Post a Job</div>
+  <p class="page-sub">Fill in the details below to list your role on TalentBridge.</p>
+  <div class="form-group"><label>Job Title *</label><input type="text" id="pjTitle" placeholder="e.g. Senior DevOps Engineer"/></div>
+  <div class="form-group"><label>Company Name *</label><input type="text" id="pjCompany" placeholder="Your company name"/></div>
+  <div class="form-group"><label>Location *</label><input type="text" id="pjLocation" placeholder="e.g. Dublin, Ireland or Remote"/></div>
+  <div class="form-group"><label>Job Type</label>
+    <select id="pjType">
+      <option value="full-time">Full-time</option>
+      <option value="part-time">Part-time</option>
+      <option value="contract">Contract</option>
+      <option value="remote">Remote</option>
+    </select>
+  </div>
+  <div class="form-group"><label>Salary / Range</label><input type="text" id="pjSalary" placeholder="e.g. €60,000 - €80,000"/></div>
+  <div class="form-group"><label>Job Description *</label><textarea id="pjDesc" style="height:140px" placeholder="Describe the role, responsibilities..."></textarea></div>
+  <div class="form-group"><label>Requirements</label><textarea id="pjReq" placeholder="Skills, experience, qualifications..."></textarea></div>
+  <button class="btn-full btn-primary" onclick="postJob()">Publish Job →</button>
+</div>
+
+<!-- AUTH MODAL -->
+<div class="modal-overlay" id="authModal">
+  <div class="modal">
+    <h2 id="modalTitle">Sign In</h2>
+    <div id="registerFields" style="display:none">
+      <div class="form-group"><label>Full Name</label><input type="text" id="regName" placeholder="Your name"/></div>
+      <div class="form-group"><label>I am a...</label>
+        <select id="regRole">
+          <option value="jobseeker">Job Seeker</option>
+          <option value="employer">Employer / Recruiter</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-group"><label>Email</label><input type="email" id="authEmail" placeholder="you@example.com"/></div>
+    <div class="form-group"><label>Password</label><input type="password" id="authPassword" placeholder="••••••••"/></div>
+    <div class="modal-actions">
+      <button class="btn-full btn-secondary" onclick="closeModal()">Cancel</button>
+      <button class="btn-full btn-primary" id="authSubmitBtn" onclick="submitAuth()">Sign In</button>
+    </div>
+    <div class="toggle-auth" id="toggleAuth">
+      Don't have an account? <a onclick="switchAuthMode()">Register</a>
+    </div>
+  </div>
+</div>
+
+<!-- APPLY MODAL -->
+<div class="modal-overlay" id="applyModal">
+  <div class="modal">
+    <h2>Apply for this Role</h2>
+    <div class="form-group"><label>Your Name</label><input type="text" id="applyName" placeholder="Full name"/></div>
+    <div class="form-group"><label>Cover Letter (optional)</label><textarea id="applyCover" placeholder="Tell them why you're a great fit..."></textarea></div>
+    <div class="modal-actions">
+      <button class="btn-full btn-secondary" onclick="closeApplyModal()">Cancel</button>
+      <button class="btn-full btn-primary" onclick="submitApplication()">Submit Application</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script>
+// CONFIG — update these with your actual EKS ingress URLs
+const API = {
+  auth: window.location.hostname === 'localhost'
+    ? 'http://localhost:5001'
+    : '/api/auth',
+  jobs: window.location.hostname === 'localhost'
+    ? 'http://localhost:5002'
+    : '/api/jobs',
+  apps: window.location.hostname === 'localhost'
+    ? 'http://localhost:5003'
+    : '/api/applications',
+};
+
+let currentUser = null;
+let currentToken = null;
+let authMode = 'login';
+let currentJobId = null;
+
+// ─── STATE ────────────────────────────────────────────
+function saveSession(token, user) {
+  currentToken = token;
+  currentUser = user;
+  document.getElementById('guestLinks').style.display = 'none';
+  const ui = document.getElementById('userInfo');
+  ui.style.display = 'flex';
+  document.getElementById('userBadge').innerHTML =
+    `👤 <span>${user.name}</span> · ${user.role}`;
+}
+
+function logout() {
+  currentToken = null; currentUser = null;
+  document.getElementById('guestLinks').style.display = 'flex';
+  document.getElementById('userInfo').style.display = 'none';
+  showPage('hero');
+  toast('Signed out successfully', 'success');
+}
+
+// ─── NAVIGATION ───────────────────────────────────────
+function showPage(name) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  const map = { hero: 'heroPage', detail: 'jobDetailPage', dashboard: 'dashboardPage', postJob: 'postJobPage' };
+  document.getElementById(map[name] || name + 'Page').classList.add('active');
+  if (name === 'hero') loadJobs();
+  if (name === 'dashboard') loadDashboard();
+  window.scrollTo(0, 0);
+}
+
+// ─── TOAST ────────────────────────────────────────────
+function toast(msg, type = 'success') {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.className = `toast ${type}`;
+  t.style.display = 'block';
+  setTimeout(() => t.style.display = 'none', 3000);
+}
+
+// ─── AUTH MODAL ───────────────────────────────────────
+function openModal(mode) {
+  authMode = mode;
+  document.getElementById('authModal').classList.add('open');
+  document.getElementById('modalTitle').textContent = mode === 'login' ? 'Sign In' : 'Create Account';
+  document.getElementById('authSubmitBtn').textContent = mode === 'login' ? 'Sign In' : 'Create Account';
+  document.getElementById('registerFields').style.display = mode === 'register' ? 'block' : 'none';
+  document.getElementById('toggleAuth').innerHTML = mode === 'login'
+    ? `Don't have an account? <a onclick="switchAuthMode()">Register</a>`
+    : `Already have an account? <a onclick="switchAuthMode()">Sign In</a>`;
+}
+function closeModal() { document.getElementById('authModal').classList.remove('open'); }
+function switchAuthMode() { openModal(authMode === 'login' ? 'register' : 'login'); }
+
+async function submitAuth() {
+  const email = document.getElementById('authEmail').value;
+  const password = document.getElementById('authPassword').value;
+  if (!email || !password) return toast('Please fill all fields', 'error');
+
+  if (authMode === 'register') {
+    const name = document.getElementById('regName').value;
+    const role = document.getElementById('regRole').value;
+    if (!name) return toast('Name is required', 'error');
+    try {
+      const res = await fetch(`${API.auth}/auth/register`, {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name, email, password, role })
+      });
+      const data = await res.json();
+      if (!res.ok) return toast(data.error || 'Registration failed', 'error');
+      toast('Account created! Please sign in.', 'success');
+      openModal('login');
+    } catch { toast('Connection error', 'error'); }
+  } else {
+    try {
+      const res = await fetch(`${API.auth}/auth/login`, {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email, password })
+      });
+      const data = await res.json();
+      if (!res.ok) return toast(data.error || 'Login failed', 'error');
+      saveSession(data.token, data.user);
+      closeModal();
+      toast(`Welcome back, ${data.user.name}!`, 'success');
+    } catch { toast('Connection error', 'error'); }
+  }
+}
+
+// ─── JOBS ─────────────────────────────────────────────
+async function loadJobs() {
+  const search = document.getElementById('searchInput')?.value || '';
+  const location = document.getElementById('locationInput')?.value || '';
+  const type = document.getElementById('typeFilter')?.value || '';
+
+  document.getElementById('jobsGrid').innerHTML = '<div class="loader">Loading jobs...</div>';
+  try {
+    let url = `${API.jobs}/jobs?search=${search}&location=${location}&job_type=${type}`;
+    const res = await fetch(url);
+    const jobs = await res.json();
+    document.getElementById('totalJobs').textContent = jobs.length;
+    renderJobs(jobs);
+  } catch {
+    document.getElementById('jobsGrid').innerHTML = '<div class="empty-state"><div class="icon">⚠️</div>Could not connect to job service</div>';
+  }
+
+  try {
+    const res = await fetch(`${API.apps}/applications/stats`);
+    const data = await res.json();
+    document.getElementById('totalApps').textContent = data.total_applications;
+  } catch {}
+}
+
+function renderJobs(jobs) {
+  const grid = document.getElementById('jobsGrid');
+  if (!jobs.length) {
+    grid.innerHTML = '<div class="empty-state"><div class="icon">🔍</div>No jobs found matching your search.</div>';
+    return;
+  }
+  grid.innerHTML = jobs.map(j => `
+    <div class="job-card" onclick="openJobDetail(${j.id})">
+      <div class="job-card-top">
+        <div class="company-logo">${j.company.charAt(0)}</div>
+        <span class="job-type-badge">${j.job_type}</span>
+      </div>
+      <div class="job-title">${j.title}</div>
+      <div class="job-company">${j.company}</div>
+      <div class="job-meta">
+        <span>📍 ${j.location}</span>
+        <span>🕐 ${new Date(j.created_at).toLocaleDateString()}</span>
+      </div>
+      ${j.salary ? `<div class="job-salary">${j.salary}</div>` : ''}
+    </div>
+  `).join('');
+}
+
+async function openJobDetail(jobId) {
+  currentJobId = jobId;
+  showPage('detail');
+  document.getElementById('jobDetailContent').innerHTML = '<div class="loader">Loading...</div>';
+  try {
+    const res = await fetch(`${API.jobs}/jobs/${jobId}`);
+    const j = await res.json();
+    const canApply = currentUser?.role === 'jobseeker';
+    document.getElementById('jobDetailContent').innerHTML = `
+      <div class="detail-header">
+        <div class="detail-title">${j.title}</div>
+        <div class="detail-company">${j.company}</div>
+        <div class="detail-chips">
+          <span class="chip">📍 ${j.location}</span>
+          <span class="chip">⏱ ${j.job_type}</span>
+          ${j.salary ? `<span class="chip salary">💰 ${j.salary}</span>` : ''}
+        </div>
+        ${canApply
+          ? `<button class="btn-full btn-primary" style="max-width:200px" onclick="openApplyModal()">Apply Now →</button>`
+          : !currentUser
+            ? `<button class="btn-full btn-secondary" style="max-width:220px" onclick="openModal('login')">Sign in to Apply</button>`
+            : ''}
+      </div>
+      <p class="detail-desc">${j.description}</p>
+      ${j.requirements ? `
+        <div class="detail-req">
+          <h3>Requirements</h3>
+          <p style="color:#ccc;line-height:1.7;font-size:14px;white-space:pre-wrap">${j.requirements}</p>
+        </div>` : ''}
+    `;
+  } catch { document.getElementById('jobDetailContent').innerHTML = '<p>Failed to load job details.</p>'; }
+}
+
+// ─── APPLY ────────────────────────────────────────────
+function openApplyModal() { document.getElementById('applyModal').classList.add('open'); }
+function closeApplyModal() { document.getElementById('applyModal').classList.remove('open'); }
+
+async function submitApplication() {
+  if (!currentToken) return toast('Please sign in first', 'error');
+  const name = document.getElementById('applyName').value;
+  const cover = document.getElementById('applyCover').value;
+  try {
+    const res = await fetch(`${API.apps}/applications`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${currentToken}` },
+      body: JSON.stringify({ job_id: currentJobId, applicant_name: name, cover_letter: cover })
+    });
+    const data = await res.json();
+    if (!res.ok) return toast(data.error || 'Application failed', 'error');
+    closeApplyModal();
+    toast('Application submitted! 🎉', 'success');
+  } catch { toast('Connection error', 'error'); }
+}
+
+// ─── DASHBOARD ────────────────────────────────────────
+function loadDashboard() {
+  if (!currentUser) { showPage('hero'); return; }
+  const isEmployer = currentUser.role === 'employer';
+  const tabs = document.getElementById('dashTabs');
+  const content = document.getElementById('dashContent');
+
+  if (isEmployer) {
+    tabs.innerHTML = `
+      <button class="tab-btn active" onclick="switchTab('myJobs', this)">My Job Postings</button>
+      <button class="tab-btn" onclick="switchTab('postJob', this)">+ Post New Job</button>
+    `;
+    content.innerHTML = `<div class="tab-content active" id="tab-myJobs"><div class="loader">Loading...</div></div>`;
+    loadMyJobs();
+  } else {
+    tabs.innerHTML = `<button class="tab-btn active" onclick="switchTab('myApps', this)">My Applications</button>`;
+    content.innerHTML = `<div class="tab-content active" id="tab-myApps"><div class="loader">Loading...</div></div>`;
+    loadMyApplications();
+  }
+}
+
+function switchTab(name, btn) {
+  if (name === 'postJob') { showPage('postJob'); return; }
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+  const tab = document.getElementById(`tab-${name}`);
+  if (tab) tab.classList.add('active');
+}
+
+async function loadMyJobs() {
+  try {
+    const res = await fetch(`${API.jobs}/jobs/employer/mine`, {
+      headers: { 'Authorization': `Bearer ${currentToken}` }
+    });
+    const jobs = await res.json();
+    const tab = document.getElementById('tab-myJobs');
+    if (!jobs.length) { tab.innerHTML = '<div class="empty-state"><div class="icon">📋</div>No jobs posted yet.</div>'; return; }
+    tab.innerHTML = jobs.map(j => `
+      <div class="app-card">
+        <div class="app-card-info">
+          <h4>${j.title}</h4>
+          <p>${j.company} · ${j.location} · Posted ${new Date(j.created_at).toLocaleDateString()}</p>
+        </div>
+        <span class="status-badge status-${j.status === 'active' ? 'shortlisted' : 'rejected'}">${j.status}</span>
+      </div>
+    `).join('');
+  } catch { document.getElementById('tab-myJobs').innerHTML = '<p style="color:var(--muted)">Failed to load.</p>'; }
+}
+
+async function loadMyApplications() {
+  try {
+    const res = await fetch(`${API.apps}/applications/mine`, {
+      headers: { 'Authorization': `Bearer ${currentToken}` }
+    });
+    const apps = await res.json();
+    const tab = document.getElementById('tab-myApps');
+    if (!apps.length) { tab.innerHTML = '<div class="empty-state"><div class="icon">📨</div>No applications yet. Start applying!</div>'; return; }
+    tab.innerHTML = apps.map(a => `
+      <div class="app-card">
+        <div class="app-card-info">
+          <h4>${a.job_title}</h4>
+          <p>${a.company} · Applied ${new Date(a.applied_at).toLocaleDateString()}</p>
+        </div>
+        <span class="status-badge status-${a.status}">${a.status}</span>
+      </div>
+    `).join('');
+  } catch { document.getElementById('tab-myApps').innerHTML = '<p style="color:var(--muted)">Failed to load.</p>'; }
+}
+
+// ─── POST JOB ─────────────────────────────────────────
+async function postJob() {
+  if (!currentToken) return toast('Please sign in first', 'error');
+  const payload = {
+    title: document.getElementById('pjTitle').value,
+    company: document.getElementById('pjCompany').value,
+    location: document.getElementById('pjLocation').value,
+    job_type: document.getElementById('pjType').value,
+    salary: document.getElementById('pjSalary').value,
+    description: document.getElementById('pjDesc').value,
+    requirements: document.getElementById('pjReq').value,
+  };
+  if (!payload.title || !payload.company || !payload.location || !payload.description) {
+    return toast('Please fill all required fields', 'error');
+  }
+  try {
+    const res = await fetch(`${API.jobs}/jobs`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${currentToken}` },
+      body: JSON.stringify(payload)
+    });
+    const data = await res.json();
+    if (!res.ok) return toast(data.error || 'Failed to post job', 'error');
+    toast('Job posted successfully! 🚀', 'success');
+    showPage('dashboard');
+  } catch { toast('Connection error', 'error'); }
+}
+
+// Init
+loadJobs();
+</script>
+</body>
+</html>

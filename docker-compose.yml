@@ -1,0 +1,69 @@
+services:
+
+  auth-service:
+    build: ./services/auth-service
+    ports:
+      - "5001:5001"
+    volumes:
+      - auth-data:/data
+    environment:
+      - JWT_SECRET=local-dev-secret
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:5001/health')"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+
+  job-service:
+    build: ./services/job-service
+    ports:
+      - "5002:5002"
+    volumes:
+      - job-data:/data
+    environment:
+      - AUTH_SERVICE_URL=http://auth-service:5001
+    depends_on:
+      auth-service:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:5002/health')"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+
+  application-service:
+    build: ./services/application-service
+    ports:
+      - "5003:5003"
+    volumes:
+      - app-data:/data
+    environment:
+      - AUTH_SERVICE_URL=http://auth-service:5001
+      - JOB_SERVICE_URL=http://job-service:5002
+    depends_on:
+      auth-service:
+        condition: service_healthy
+      job-service:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:5003/health')"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+
+  frontend:
+    build: ./services/frontend
+    ports:
+      - "3000:80"
+    depends_on:
+      - auth-service
+      - job-service
+      - application-service
+
+volumes:
+  auth-data:
+  job-data:
+  app-data:

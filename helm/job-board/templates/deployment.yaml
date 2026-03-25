@@ -1,0 +1,64 @@
+{{- $root := . -}}
+{{- range $key, $svc := .Values.services }}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ $svc.name }}
+  namespace: {{ $root.Values.namespace }}
+  labels:
+    app: {{ $svc.name }}
+    version: {{ $svc.tag }}
+spec:
+  replicas: {{ $svc.replicas }}
+  selector:
+    matchLabels:
+      app: {{ $svc.name }}
+  template:
+    metadata:
+      labels:
+        app: {{ $svc.name }}
+    spec:
+      containers:
+        - name: {{ $svc.name }}
+          image: {{ $root.Values.ecrRegistry }}/{{ $svc.image }}:{{ $svc.tag }}
+          imagePullPolicy: Always
+          ports:
+            - containerPort: {{ $svc.port }}
+          env:
+            - name: JWT_SECRET
+              value: {{ $root.Values.jwtSecret | quote }}
+            - name: AUTH_SERVICE_URL
+              value: "http://auth-service:5001"
+            - name: JOB_SERVICE_URL
+              value: "http://job-service:5002"
+          resources:
+            requests:
+              cpu: {{ $svc.resources.requests.cpu }}
+              memory: {{ $svc.resources.requests.memory }}
+            limits:
+              cpu: {{ $svc.resources.limits.cpu }}
+              memory: {{ $svc.resources.limits.memory }}
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: {{ $svc.port }}
+            initialDelaySeconds: 10
+            periodSeconds: 15
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: {{ $svc.port }}
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          volumeMounts:
+            {{- if ne $key "frontend" }}
+            - name: data-volume
+              mountPath: /data
+            {{- end }}
+      volumes:
+        {{- if ne $key "frontend" }}
+        - name: data-volume
+          emptyDir: {}
+        {{- end }}
+{{- end }}

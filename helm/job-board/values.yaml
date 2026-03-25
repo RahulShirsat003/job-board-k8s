@@ -1,0 +1,76 @@
+# ─── Global Settings ──────────────────────────────────────────────────────────
+namespace: job-board
+ecrRegistry: <YOUR_AWS_ACCOUNT_ID>.dkr.ecr.eu-west-1.amazonaws.com
+
+jwtSecret: "jobboard-super-secret-key-change-in-prod"
+
+# ─── Services ─────────────────────────────────────────────────────────────────
+services:
+  auth:
+    name: auth-service
+    image: job-board/auth-service
+    tag: latest
+    port: 5001
+    replicas: 2
+    resources:
+      requests:
+        cpu: "100m"
+        memory: "128Mi"
+      limits:
+        cpu: "250m"
+        memory: "256Mi"
+
+  jobs:
+    name: job-service
+    image: job-board/job-service
+    tag: latest
+    port: 5002
+    replicas: 2
+    resources:
+      requests:
+        cpu: "100m"
+        memory: "128Mi"
+      limits:
+        cpu: "250m"
+        memory: "256Mi"
+
+  applications:
+    name: application-service
+    image: job-board/application-service
+    tag: latest
+    port: 5003
+    replicas: 2
+    resources:
+      requests:
+        cpu: "100m"
+        memory: "128Mi"
+      limits:
+        cpu: "250m"
+        memory: "256Mi"
+
+  frontend:
+    name: frontend
+    image: job-board/frontend
+    tag: latest
+    port: 80
+    replicas: 2
+    resources:
+      requests:
+        cpu: "50m"
+        memory: "64Mi"
+      limits:
+        cpu: "100m"
+        memory: "128Mi"
+
+# ─── HPA ──────────────────────────────────────────────────────────────────────
+hpa:
+  enabled: true
+  minReplicas: 2
+  maxReplicas: 6
+  cpuThreshold: 70
+
+# ─── Ingress ──────────────────────────────────────────────────────────────────
+ingress:
+  enabled: true
+  className: nginx
+  host: jobboard.example.com   # Replace with your domain or EKS load balancer URL
